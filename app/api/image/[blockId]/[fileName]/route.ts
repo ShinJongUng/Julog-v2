@@ -10,10 +10,11 @@ const WEBP_QUALITY = 80;
 // 정적 래스터 포맷만 변환한다. gif·svg 및 애니메이션 이미지는 원본 그대로 전달한다.
 const RESIZABLE_FORMATS = new Set(["jpeg", "png", "webp", "avif", "tiff", "heif"]);
 
+// BodyInit은 ArrayBuffer 기반 뷰만 받으므로(TS 5.9 lib.dom) 타입을 Uint8Array<ArrayBuffer>로 고정
 async function shrinkImage(
-  original: Buffer,
+  original: Buffer<ArrayBuffer>,
   originalContentType: string
-): Promise<{ body: Buffer; contentType: string }> {
+): Promise<{ body: Uint8Array<ArrayBuffer>; contentType: string }> {
   const passthrough = { body: original, contentType: originalContentType };
   try {
     const meta = await sharp(original, { failOn: "none" }).metadata();
@@ -30,7 +31,7 @@ async function shrinkImage(
     if (resized.length >= original.length && (meta.width ?? 0) <= MAX_WIDTH) {
       return passthrough;
     }
-    return { body: resized, contentType: "image/webp" };
+    return { body: new Uint8Array(resized), contentType: "image/webp" };
   } catch (e) {
     // 변환 실패 시 원본 그대로 전달
     console.error("이미지 변환 실패, 원본 전달:", e);
