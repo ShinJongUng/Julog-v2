@@ -1,4 +1,7 @@
 import type { Config } from "tailwindcss"
+import type { PluginAPI } from "tailwindcss/plugin"
+import tailwindcssAnimate from "tailwindcss-animate"
+import tailwindTypography from "@tailwindcss/typography"
 
 const config = {
   darkMode: "class",
@@ -78,7 +81,7 @@ const config = {
         "accordion-up": "accordion-up 0.2s ease-out",
       },
       // Typography 플러그인 스타일 커스터마이징 (선택 사항)
-      typography: ({ theme }: { theme: any }) => ({
+      typography: ({ theme }: { theme: PluginAPI["theme"] }) => ({
         DEFAULT: {
           css: {
             '--tw-prose-body': theme('colors.foreground / 90%'), // 본문 텍스트 색상 조정
@@ -140,8 +143,8 @@ const config = {
     },
   },
   plugins: [
-    require("tailwindcss-animate"),
-    require("@tailwindcss/typography") // Typography 플러그인 추가
+    tailwindcssAnimate,
+    tailwindTypography, // Typography 플러그인 추가
   ],
 } satisfies Config
 

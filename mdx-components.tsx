@@ -17,24 +17,12 @@ export function resetImageIndex() {
   imageIndex = 0;
 }
 
-export function getMDXComponents(
-  components: MDXComponents,
-  opts?: { hasHero?: boolean }
-): MDXComponents {
-  const hasHero = Boolean(opts?.hasHero);
+export function getMDXComponents(components: MDXComponents): MDXComponents {
   return {
-    pre: (props: any) => <PreWithCopy {...props} />,
+    pre: (props: React.ComponentProps<"pre">) => <PreWithCopy {...props} />,
     a: ({ href, children, ...props }) => {
       const hrefStr = typeof href === "string" ? href : "";
       const isExternal = /^https?:\/\//.test(hrefStr);
-
-      // Helper: get plain text from children
-      const getText = (node: React.ReactNode): string => {
-        if (typeof node === "string") return node;
-        if (Array.isArray(node)) return node.map(getText).join("");
-        return "";
-      };
-      const childText = getText(children).trim();
 
       // Default anchor with safe wrapping so long URLs don’t overflow
       return (
@@ -105,7 +93,10 @@ export function getMDXComponents(
         ? children.filter(Boolean)
         : [children];
       if (kids.length === 1 && React.isValidElement(kids[0])) {
-        const el: any = kids[0];
+        const el = kids[0] as React.ReactElement<{
+          href?: string;
+          children?: React.ReactNode;
+        }>;
         const hrefStr: string | undefined = el.props?.href;
         if (hrefStr) {
           const m = hrefStr.match(ytRegex);
@@ -164,7 +155,11 @@ export function getMDXComponents(
       </blockquote>
     ),
     strong: ({ children }) => <strong className="font-bold">{children}</strong>,
-    code: ({ className, children, ...props }: any) => {
+    code: ({
+      className,
+      children,
+      ...props
+    }: React.ComponentProps<"code"> & { "data-language"?: string }) => {
       // rehype-pretty-code가 생성한 블록 코드는 data-language 속성이나 language- 클래스를 가지고 있음
       const isCodeBlock =
         (className && /language-\w+/.test(className)) || props["data-language"];
