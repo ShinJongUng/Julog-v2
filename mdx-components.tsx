@@ -219,8 +219,10 @@ export function getMDXComponents(
       const validHeight =
         typeof numHeight === "number" && numHeight > 0 ? numHeight : 600;
 
-      // 이미지 최적화 - API 라우트를 Next.js Image 최적화와 함께 사용
       const optimizedSrc = getOptimizedImageUrl(src);
+      // 노션 프록시 이미지는 /_next/image 변환을 거치지 않음 (Vercel 이미지 최적화 한도 회피).
+      // /api/image 라우트 응답이 CDN에 장기 캐시되므로 직접 서빙한다.
+      const isNotionProxy = optimizedSrc.startsWith("/api/image/");
 
       const caption =
         typeof title === "string" && title.trim().length > 0
@@ -248,6 +250,7 @@ export function getMDXComponents(
               fetchPriority={isFirstImage ? "high" : undefined}
               loading={isFirstImage ? "eager" : "lazy"}
               quality={75}
+              unoptimized={isNotionProxy}
               sizes={`(min-width: 1024px) ${ARTICLE_MAX_W}px, calc(100vw - 32px)`}
               style={{
                 width: "100%",

@@ -1,7 +1,42 @@
 import { NextResponse } from "next/server";
+import sharp from "sharp";
 
 // 이미지 변환을 위해 Node 런타임 사용 (sharp 사용 가능)
 export const runtime = "nodejs";
+
+// 응답 이미지 최대 폭과 webp 품질. 응답은 CDN에 장기 캐시되므로 이미지마다 한 번만 변환된다.
+const MAX_WIDTH = 1600;
+const WEBP_QUALITY = 80;
+// 정적 래스터 포맷만 변환한다. gif·svg 및 애니메이션 이미지는 원본 그대로 전달한다.
+const RESIZABLE_FORMATS = new Set(["jpeg", "png", "webp", "avif", "tiff", "heif"]);
+
+async function shrinkImage(
+  original: Buffer,
+  originalContentType: string
+): Promise<{ body: Buffer; contentType: string }> {
+  const passthrough = { body: original, contentType: originalContentType };
+  try {
+    const meta = await sharp(original, { failOn: "none" }).metadata();
+    if (!meta.format || !RESIZABLE_FORMATS.has(meta.format)) return passthrough;
+    if ((meta.pages ?? 1) > 1) return passthrough; // 애니메이션 webp/png 등
+
+    const resized = await sharp(original, { failOn: "none" })
+      .rotate() // EXIF 방향 반영 (webp 변환 시 메타데이터가 빠지므로)
+      .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+      .webp({ quality: WEBP_QUALITY })
+      .toBuffer();
+
+    // 이미 작은 이미지라 변환 결과가 더 크면 원본 유지
+    if (resized.length >= original.length && (meta.width ?? 0) <= MAX_WIDTH) {
+      return passthrough;
+    }
+    return { body: resized, contentType: "image/webp" };
+  } catch (e) {
+    // 변환 실패 시 원본 그대로 전달
+    console.error("이미지 변환 실패, 원본 전달:", e);
+    return passthrough;
+  }
+}
 
 // 메모리 캐시 (서버 재시작 시까지 유지). key = blockId
 const urlCache = new Map<string, { url: string; expiry: number }>();
@@ -135,10 +170,13 @@ export async function GET(
       const originalContentType =
         imageResponse.headers.get("content-type") || "image/jpeg";
 
-      // 변환 없이 원본을 그대로 전달합니다.
-      // Next/Image가 최종 포맷/품질 결정을 하도록 위임하여 이중 인코딩으로 인한 화질 저하와 CPU 코스트를 방지합니다.
-      return new NextResponse(originalBuffer, {
-        headers: successHeaders(originalContentType),
+      // 노션 이미지는 /_next/image를 거치지 않으므로(unoptimized) 여기서 한 번 줄여서 전달합니다.
+      const { body, contentType } = await shrinkImage(
+        originalBuffer,
+        originalContentType
+      );
+      return new NextResponse(body, {
+        headers: successHeaders(contentType),
       });
     } catch (fetchError) {
       clearTimeout(timeoutId);

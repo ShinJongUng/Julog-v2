@@ -17,6 +17,10 @@ const PostListItem: React.FC<PostListItemProps> = ({ post, index = 0 }) => {
   // LCP 최적화: 첫 번째 3개의 포스트만 priority 적용
   const shouldPrioritize = index < 3;
 
+  // 노션 프록시 이미지는 /_next/image 변환을 거치지 않음 (Vercel 이미지 최적화 한도 회피).
+  // /api/image 라우트 응답이 CDN에 장기 캐시되므로 직접 서빙한다.
+  const isNotionProxyImage = Boolean(post.image?.startsWith("/api/image/"));
+
   return (
     <div className="block border-b pb-8">
       <Link
@@ -66,6 +70,7 @@ const PostListItem: React.FC<PostListItemProps> = ({ post, index = 0 }) => {
                 placeholder="empty"
                 sizes="(max-width: 640px) 100vw, 128px"
                 quality={55}
+                unoptimized={isNotionProxyImage}
                 className="object-cover transition-transform duration-300 group-hover:scale-105"
                 loading={shouldPrioritize ? "eager" : "lazy"}
               />
