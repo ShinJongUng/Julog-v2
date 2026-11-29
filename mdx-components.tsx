@@ -4,7 +4,6 @@ import Image from "next/image"; // Next.js Image 컴포넌트 사용
 // 따라서 Lazy 컴포넌트는 제거하고, 인라인 코드는 간단 스타일만 적용합니다.
 // Copy 버튼은 필요 시 별도 pre 래퍼에서 확장 가능합니다.
 // import CodeCopyButton from "./components/CodeCopyButton";
-import { getOptimizedImageUrl } from "./lib/image-utils";
 import React from "react";
 import YouTubeEmbedLazy from "./components/lazy/YouTubeEmbedLazy";
 import PreWithCopy from "./components/PreWithCopy";
@@ -219,9 +218,6 @@ export function getMDXComponents(
       const validHeight =
         typeof numHeight === "number" && numHeight > 0 ? numHeight : 600;
 
-      // 이미지 최적화 - API 라우트를 Next.js Image 최적화와 함께 사용
-      const optimizedSrc = getOptimizedImageUrl(src);
-
       const caption =
         typeof title === "string" && title.trim().length > 0
           ? title
@@ -240,14 +236,13 @@ export function getMDXComponents(
             }}
           >
             <Image
-              src={optimizedSrc}
+              src={src}
               alt={alt || "이미지"}
               width={validWidth}
               height={validHeight}
               priority={isFirstImage}
               fetchPriority={isFirstImage ? "high" : undefined}
               loading={isFirstImage ? "eager" : "lazy"}
-              quality={75}
               sizes={`(min-width: 1024px) ${ARTICLE_MAX_W}px, calc(100vw - 32px)`}
               style={{
                 width: "100%",

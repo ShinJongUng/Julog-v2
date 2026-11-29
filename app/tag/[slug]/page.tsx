@@ -9,8 +9,8 @@ interface TagPageProps {
   }>;
 }
 
-// ISR 설정 - 1시간마다 재생성
-export const revalidate = 3600;
+// 모든 태그 페이지는 빌드 때 정적으로 생성
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const tags = await getAllUniqueTags();

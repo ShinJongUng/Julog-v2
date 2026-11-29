@@ -77,21 +77,6 @@ body{margin:0;font-family:var(--font-sans),system-ui,sans-serif;line-height:inhe
           href="https://avatars.githubusercontent.com"
           crossOrigin="anonymous"
         />
-        <link
-          rel="dns-prefetch"
-          href="https://prod-files-secure.s3.us-west-2.amazonaws.com"
-        />
-        <link
-          rel="preconnect"
-          href="https://prod-files-secure.s3.us-west-2.amazonaws.com"
-          crossOrigin="anonymous"
-        />
-        <link rel="dns-prefetch" href="https://secure.notion-static.com" />
-        <link
-          rel="preconnect"
-          href="https://secure.notion-static.com"
-          crossOrigin="anonymous"
-        />
         <link rel="dns-prefetch" href="https://giscus.app" />
         <link
           rel="preconnect"

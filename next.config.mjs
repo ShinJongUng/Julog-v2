@@ -1,5 +1,3 @@
-// MDX 관련 import 제거 - Notion 기반으로 변경
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   pageExtensions: ["ts", "tsx", "js", "jsx"], // MDX 확장자 제거
@@ -143,16 +141,6 @@ const nextConfig = {
           },
         ],
       },
-      // Next Image 최적화 엔드포인트 캐시 정책
-      {
-        source: "/_next/image",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=600, stale-while-revalidate=86400",
-          },
-        ],
-      },
       // JS/CSS 번들 캐시 정책
       {
         source: "/_next/static/:path*",
@@ -166,36 +154,9 @@ const nextConfig = {
     ];
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "avatars.githubusercontent.com",
-      },
-      {
-        protocol: "https",
-        hostname: "prod-files-secure.s3.us-west-2.amazonaws.com",
-      },
-      {
-        protocol: "https",
-        hostname: "secure.notion-static.com",
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-      },
-    ],
-    // LCP 디코딩 지연 최소화를 위해 WebP만 사용
-    formats: ["image/webp"],
-    // 모바일 우선순위로 불필요한 해상도 제거 및 더 작은 기본 크기
-    deviceSizes: [320, 360, 414, 640, 750, 828],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 320],
-    // 더 긴 캐시 시간으로 재요청 감소
-    dangerouslyAllowSVG: true,
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    // 이미지 압축 최적화 - 더 aggressive한 압축으로 파일 크기 감소
-    unoptimized: false, // Next.js 최적화 활성화
+    // Vercel 이미지 변환(/_next/image)을 쓰지 않는다. 글 이미지는 public/posts/에 미리 줄인 webp로 둔다.
+    unoptimized: true,
   },
-  // MDX 설정 제거 - Notion 기반으로 변경
 };
 
 export default nextConfig;
