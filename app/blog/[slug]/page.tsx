@@ -24,25 +24,16 @@ interface PostPageProps {
   }>;
 }
 
-// ISR 설정 - 5분마다 재생성 (더 빠른 콘텐츠 업데이트와 LCP 최적화)
-export const revalidate = 300;
+// 모든 글은 빌드 때 정적으로 생성하고, 목록에 없는 slug는 404
+export const dynamicParams = false;
 
 const rehypePrettyCodeOptions: Options = {
   theme: "one-dark-pro",
 };
 
 export async function generateStaticParams() {
-  try {
-    const posts = await getAllPostsMeta();
-    // 최대 100개의 최근 포스트만 정적 생성하여 빌드 시간 단축
-    const recentPosts = posts.slice(0, 100);
-    return recentPosts.map((post) => ({
-      slug: post.slug,
-    }));
-  } catch (error) {
-    console.error("Static params generation error:", error);
-    return [];
-  }
+  const posts = await getAllPostsMeta();
+  return posts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({

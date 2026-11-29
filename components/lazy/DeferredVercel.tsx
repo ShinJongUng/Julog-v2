@@ -8,11 +8,11 @@ export default function DeferredVercel() {
   const [ready, setReady] = React.useState(false);
 
   React.useEffect(() => {
-    if (document.readyState === "complete") {
-      setReady(true);
-      return;
-    }
     const onLoad = () => setReady(true);
+    if (document.readyState === "complete") {
+      const id = window.setTimeout(onLoad, 0);
+      return () => window.clearTimeout(id);
+    }
     window.addEventListener("load", onLoad, { once: true });
     return () => window.removeEventListener("load", onLoad);
   }, []);
